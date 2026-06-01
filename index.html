@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HabitFlow</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/tabler-icons.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0f;
+  --bg2:#141418;
+  --bg3:#1c1c22;
+  --bg4:#242430;
+  --text:#f2f0ff;
+  --text2:#8a88aa;
+  --text3:#4a4862;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --accent:#7c6af5;
+  --accent2:#a99cf7;
+  --accent-glow:rgba(124,106,245,0.15);
+  --green:#4ade80;
+  --green-bg:rgba(74,222,128,0.1);
+  --red:#f87171;
+  --r:10px;--rl:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;overflow-x:hidden}
+
+/* ── AUTH SCREENS ── */
+#auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,106,245,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 80%, rgba(124,106,245,0.08) 0%, transparent 50%);
+  position:relative;
+}
+#auth-wrap::before{
+  content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 49px,rgba(255,255,255,0.025) 49px,rgba(255,255,255,0.025) 50px),
+    repeating-linear-gradient(90deg,transparent,transparent 49px,rgba(255,255,255,0.025) 49px,rgba(255,255,255,0.025) 50px);
+  pointer-events:none;
+}
+
+.auth-card{
+  width:420px;max-width:calc(100vw - 32px);
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:40px;
+  position:relative;
+  box-shadow:0 0 0 1px rgba(124,106,245,0.1),0 40px 80px rgba(0,0,0,0.5);
+  animation:cardIn .4s cubic-bezier(.22,1,.36,1);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+
+.auth-logo{
+  display:flex;align-items:center;gap:10px;margin-bottom:28px;
+}
+.auth-logo .icon-wrap{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),#a855f7);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;
+}
+.auth-logo h1{font-size:22px;font-weight:600;color:var(--text)}
+.auth-logo p{font-size:12px;color:var(--text2);margin-top:1px}
+
+.auth-tabs{
+  display:flex;gap:4px;background:var(--bg3);
+  border-radius:10px;padding:4px;margin-bottom:28px;
+}
+.auth-tab{
+  flex:1;padding:9px;text-align:center;font-size:13px;font-weight:500;
+  border-radius:8px;cursor:pointer;color:var(--text2);
+  transition:all .2s;user-select:none;
+}
+.auth-tab.active{background:var(--bg4);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+
+.field-grp{margin-bottom:16px}
+.field-grp label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:.03em}
+.field-grp input{
+  width:100%;padding:11px 14px;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field-grp input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.field-grp input::placeholder{color:var(--text3)}
+
+.input-icon-wrap{position:relative}
+.input-icon-wrap input{padding-left:40px}
+.input-icon-wrap i{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:var(--text3);font-size:17px;pointer-events:none;
+}
+
+.auth-btn{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--accent),#9333ea);
+  border:none;border-radius:var(--r);
+  color:#fff;font-size:15px;font-weight:600;
+  font-family:'DM Sans',sans-serif;cursor:pointer;
+  transition:opacity .2s,transform .1s;
+  margin-top:4px;
+}
+.auth-btn:hover{opacity:.9}
+.auth-btn:active{transform:scale(.98)}
+
+.auth-err{
+  background:rgba(248,113,113,0.1);
+  border:1px solid rgba(248,113,113,0.25);
+  border-radius:8px;padding:10px 14px;
+  font-size:13px;color:var(--red);
+  margin-bottom:16px;display:none;
+  align-items:center;gap:8px;
+}
+.auth-err.show{display:flex}
+
+.auth-divider{
+  display:flex;align-items:center;gap:10px;
+  margin:20px 0;font-size:12px;color:var(--text3);
+}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.users-list{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
+.user-chip{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:var(--r);
+  cursor:pointer;transition:all .15s;
+}
+.user-chip:hover{border-color:var(--border2);background:var(--bg4)}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#9333ea);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:#fff;flex-shrink:0;
+}
+.user-chip-name{font-size:13px;font-weight:500;flex:1}
+.user-chip-sub{font-size:11px;color:var(--text2)}
+.no-users{text-align:center;padding:20px;color:var(--text3);font-size:13px}
+
+/* ── APP SHELL ── */
+#app{display:none}
+.shell{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:220px;flex-shrink:0;background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:24px 0;
+  position:fixed;top:0;left:0;bottom:0;
+}
+.logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo h1{font-size:17px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.logo h1 i{color:var(--accent);font-size:20px}
+.logo p{font-size:12px;color:var(--text2);margin-top:3px}
+
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  cursor:pointer;font-size:14px;color:var(--text2);
+  border-left:2px solid transparent;transition:all .15s;user-select:none;
+}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent2);border-left-color:var(--accent);background:var(--accent-glow)}
+.nav-item i{font-size:18px;width:20px;text-align:center}
+
+.sidebar-footer{margin-top:auto;padding:16px 20px 0;border-top:1px solid var(--border)}
+.user-info{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sidebar-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#9333ea);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:#fff;flex-shrink:0;
+}
+.user-info-text .uname{font-size:13px;font-weight:500;color:var(--text)}
+.user-info-text .uid{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+.logout-btn{
+  display:flex;align-items:center;gap:6px;width:100%;
+  padding:8px 10px;background:none;border:1px solid var(--border);
+  border-radius:8px;color:var(--text2);font-size:12px;
+  font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;
+}
+.logout-btn:hover{border-color:rgba(248,113,113,0.3);color:var(--red);background:rgba(248,113,113,0.06)}
+.date-badge{font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6}
+.date-badge span{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:1px}
+
+/* Main */
+.main{margin-left:220px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:20px 32px 0;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.topbar h2{font-size:22px;font-weight:600}
+.topbar p{font-size:13px;color:var(--text2);margin-top:3px}
+.saving-pill{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--green-bg);color:var(--green);opacity:0;transition:opacity .3s;display:flex;align-items:center;gap:5px;margin-top:4px}
+.saving-pill.show{opacity:1}
+.content{padding:0 32px 40px}
+.screen{display:none}
+.screen.active{display:block}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card .lbl{font-size:12px;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.stat-card .val{font-size:26px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)}
+.stat-card .sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* Progress */
+.prog-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px 20px;margin-bottom:20px}
+.prog-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.prog-hdr span{font-size:14px;font-weight:500}
+.prog-hdr .pct{font-size:13px;color:var(--accent2);font-family:'DM Mono',monospace;font-weight:500}
+.prog-track{height:6px;background:var(--bg4);border-radius:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width .4s ease}
+
+/* Habit list */
+.habit-list{display:flex;flex-direction:column;gap:8px}
+.habit-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);cursor:pointer;user-select:none;transition:all .15s}
+.habit-item:hover{border-color:var(--border2);background:var(--bg3)}
+.habit-item.done{opacity:.45}
+.habit-item.done .hname{text-decoration:line-through;color:var(--text2)}
+.hemoji{font-size:20px;flex-shrink:0;width:28px;text-align:center}
+.hname{flex:1;font-size:14px;font-weight:500}
+.hstreak{font-size:12px;color:var(--accent2);background:var(--accent-glow);padding:2px 8px;border-radius:12px;font-family:'DM Mono',monospace}
+.check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.check.on{background:var(--accent);border-color:var(--accent)}
+.check.on i{color:#fff;font-size:13px}
+
+/* Calendar */
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-hdr h3{font-size:15px;font-weight:600}
+.cal-nav-btn{border:none;background:var(--bg3);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cal-nav-btn:hover{background:var(--bg4);color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:28px}
+.cal-dl{text-align:center;font-size:11px;color:var(--text3);padding:4px 0;font-weight:500}
+.cal-day{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3);background:var(--bg3);font-family:'DM Mono',monospace;cursor:default;transition:transform .1s}
+.cal-day:hover{transform:scale(1.1)}
+.cal-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--accent2)}
+.cal-day.l1{background:rgba(124,106,245,0.15);color:#a99cf7}
+.cal-day.l2{background:rgba(124,106,245,0.3);color:#c4baf9}
+.cal-day.l3{background:rgba(124,106,245,0.55);color:#fff}
+.cal-day.l4{background:var(--accent);color:#fff;font-weight:600}
+
+/* Habit bars */
+.hb-list{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.hb-row .hb-hdr{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.hb-row .hb-hdr .hb-pct{color:var(--accent2);font-family:'DM Mono',monospace;font-weight:500}
+.hb-track{height:5px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.hb-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .4s}
+
+/* Bar chart */
+.bc-wrap{display:flex;align-items:flex-end;gap:8px;height:100px;margin-bottom:8px}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.bc-bg{width:100%;flex:1;background:var(--bg3);border-radius:5px 5px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.bc-fill{width:100%;background:linear-gradient(0deg,var(--accent),var(--accent2));border-radius:5px 5px 0 0;transition:height .4s;min-height:0}
+.bc-lbl{font-size:11px;color:var(--text3);font-weight:500}
+
+/* Section title */
+.sec-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Manage */
+.manage-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.manage-item{display:flex;align-items:center;gap:14px;padding:13px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);transition:border-color .15s}
+.manage-item:hover{border-color:var(--border2)}
+.manage-item .hname{flex:1;font-size:14px;font-weight:500}
+.del-btn{border:none;background:none;cursor:pointer;color:var(--text3);padding:6px;border-radius:8px;transition:all .15s;line-height:1}
+.del-btn:hover{color:var(--red);background:rgba(248,113,113,0.1)}
+.del-btn i{font-size:17px}
+.add-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:20px}
+.add-card h4{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--text2)}
+.add-row{display:flex;gap:10px;flex-wrap:wrap}
+.add-row input{flex:1;min-width:160px;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.add-row input:focus{border-color:var(--accent)}
+.add-row input::placeholder{color:var(--text3)}
+.add-row select{padding:10px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg3);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer}
+.add-row button{padding:10px 20px;border:none;border-radius:var(--r);background:var(--accent);color:#fff;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.add-row button:hover{opacity:.85}
+.streak-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:500;background:var(--accent-glow);color:var(--accent2);font-family:'DM Mono',monospace;margin-left:8px}
+.empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:14px}
+.empty i{font-size:36px;display:block;margin-bottom:10px;color:var(--bg4)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+@media(max-width:700px){
+  .sidebar{width:100%;height:56px;flex-direction:row;align-items:center;padding:0;border-right:none;border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;bottom:auto;z-index:100}
+  .logo{display:none}.sidebar-footer{display:none}
+  .nav-item{flex-direction:column;gap:2px;font-size:10px;padding:8px 12px;border-left:none;border-bottom:2px solid transparent;flex:1;justify-content:center}
+  .nav-item.active{border-left:none;border-bottom-color:var(--accent)}
+  .nav-item i{font-size:20px;width:auto}
+  .main{margin-left:0;padding-top:56px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:16px 16px 0}.content{padding:0 16px 32px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon-wrap"><i class="ti ti-flame"></i></div>
+      <div>
+        <h1>HabitFlow</h1>
+        <p>Track your daily progress</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('signup')">Create Account</div>
+    </div>
+
+    <div id="auth-err" class="auth-err"><i class="ti ti-alert-circle"></i><span id="auth-err-msg"></span></div>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div class="field-grp">
+        <label>User ID</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-at"></i>
+          <input type="text" id="login-id" placeholder="your_id" autocomplete="username" />
+        </div>
+      </div>
+      <div class="field-grp">
+        <label>Password</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-lock"></i>
+          <input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">
+        <i class="ti ti-login"></i> Sign In
+      </button>
+
+      <div id="saved-users-section">
+        <div class="auth-divider">saved accounts</div>
+        <div class="users-list" id="users-list"></div>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="tab-signup" style="display:none">
+      <div class="field-grp">
+        <label>Display Name</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-user"></i>
+          <input type="text" id="signup-name" placeholder="Your name" autocomplete="name" />
+        </div>
+      </div>
+      <div class="field-grp">
+        <label>User ID <span style="color:var(--text3);font-size:11px">(letters, numbers, _)</span></label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-at"></i>
+          <input type="text" id="signup-id" placeholder="choose_an_id" autocomplete="username" />
+        </div>
+      </div>
+      <div class="field-grp">
+        <label>Password</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-lock"></i>
+          <input type="password" id="signup-pw" placeholder="min 6 characters" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="field-grp">
+        <label>Confirm Password</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-lock-check"></i>
+          <input type="password" id="signup-pw2" placeholder="repeat password" autocomplete="new-password" />
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doSignup()">
+        <i class="ti ti-user-plus"></i> Create Account
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <h1><i class="ti ti-flame"></i>HabitFlow</h1>
+      <p>Track your daily progress</p>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showTab('today',this)"><i class="ti ti-checks"></i>Today</div>
+      <div class="nav-item" onclick="showTab('progress',this)"><i class="ti ti-chart-bar"></i>Progress</div>
+      <div class="nav-item" onclick="showTab('habits',this)"><i class="ti ti-list"></i>Manage Habits</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="sidebar-avatar" id="sidebar-avatar"></div>
+        <div class="user-info-text">
+          <div class="uname" id="sidebar-uname"></div>
+          <div class="uid" id="sidebar-uid"></div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Sign out</button>
+      <div class="date-badge">
+        <span id="sidebar-date"></span>
+        <span id="sidebar-day"></span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="topbar-title">Good morning 👋</h2>
+        <p id="topbar-sub">Let's get started</p>
+      </div>
+      <div id="saving-pill" class="saving-pill"><i class="ti ti-cloud-check"></i> Saved</div>
+    </div>
+    <div class="content">
+      <!-- TODAY -->
+      <div id="tab-today" class="screen active">
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="prog-wrap">
+          <div class="prog-hdr"><span>Today's progress</span><span class="pct" id="pct-lbl">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="sec-title">Habits</div>
+        <div class="habit-list" id="habit-list"></div>
+      </div>
+      <!-- PROGRESS -->
+      <div id="tab-progress" class="screen">
+        <div class="cal-hdr">
+          <button class="cal-nav-btn" onclick="calNav(-1)"><i class="ti ti-chevron-left"></i></button>
+          <h3 id="cal-title"></h3>
+          <button class="cal-nav-btn" onclick="calNav(1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="sec-title">Per-habit completion (this month)</div>
+        <div class="hb-list" id="hb-list"></div>
+        <div class="sec-title">Last 7 days</div>
+        <div class="bc-wrap" id="bc-wrap"></div>
+      </div>
+      <!-- MANAGE -->
+      <div id="tab-habits" class="screen">
+        <div class="add-card">
+          <h4>Add new habit</h4>
+          <div class="add-row">
+            <input type="text" id="new-name" placeholder="e.g. Morning walk…" />
+            <select id="new-emoji">
+              <option value="☀️">☀️ Wake up</option><option value="💪">💪 Exercise</option>
+              <option value="🧘">🧘 Meditate</option><option value="📖">📖 Read</option>
+              <option value="💧">💧 Water</option><option value="🥗">🥗 Eat well</option>
+              <option value="🎯">🎯 Deep work</option><option value="✍️">✍️ Journal</option>
+              <option value="😴">😴 Sleep 8h</option><option value="📵">📵 No socials</option>
+              <option value="🚶">🚶 Walk</option><option value="🎵">🎵 Music</option>
+              <option value="🧹">🧹 Clean</option><option value="💊">💊 Medicine</option>
+              <option value="✅">✅ Other</option>
+            </select>
+            <button onclick="addHabit()"><i class="ti ti-plus"></i> Add</button>
+          </div>
+        </div>
+        <div class="sec-title">Your habits</div>
+        <div class="manage-list" id="manage-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<script>
+// ── Storage helpers (per-user) ──
+const USERS_KEY = 'hf_users'; // {uid: {name, pw}}
+let currentUser = null; // {uid, name}
+
+function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY)||'{}') }
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)) }
+function userDataKey(uid, type) { return `hf_${uid}_${type}` }
+
+function loadUserData(uid) {
+  const DEFAULT_HABITS=[
+    {id:1,name:'Wake up early',emoji:'☀️'},{id:2,name:'Exercise / Workout',emoji:'💪'},
+    {id:3,name:'Meditation',emoji:'🧘'},{id:4,name:'Reading',emoji:'📖'},
+    {id:5,name:'Water intake',emoji:'💧'},{id:6,name:'Healthy eating',emoji:'🥗'},
+    {id:7,name:'Study / Deep work',emoji:'🎯'},{id:8,name:'Journaling',emoji:'✍️'},
+    {id:9,name:'Sleep 8hrs',emoji:'😴'},{id:10,name:'No social media',emoji:'📵'},
+  ];
+  habits = JSON.parse(localStorage.getItem(userDataKey(uid,'habits'))||'null') || DEFAULT_HABITS;
+  logs   = JSON.parse(localStorage.getItem(userDataKey(uid,'logs'))||'{}');
+}
+
+function saveData() {
+  if(!currentUser) return;
+  localStorage.setItem(userDataKey(currentUser.uid,'habits'), JSON.stringify(habits));
+  localStorage.setItem(userDataKey(currentUser.uid,'logs'), JSON.stringify(logs));
+  const pill=document.getElementById('saving-pill');
+  pill.classList.add('show');
+  setTimeout(()=>pill.classList.remove('show'),1500);
+}
+
+// ── Auth UI ──
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('tab-signup').style.display = tab==='signup'?'block':'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+  hideErr();
+}
+
+function showErr(msg) {
+  const e=document.getElementById('auth-err');
+  document.getElementById('auth-err-msg').textContent=msg;
+  e.classList.add('show');
+}
+function hideErr() { document.getElementById('auth-err').classList.remove('show') }
+
+function renderSavedUsers() {
+  const ul=document.getElementById('users-list');
+  const users=getUsers();
+  const uids=Object.keys(users);
+  const sec=document.getElementById('saved-users-section');
+  if(uids.length===0){sec.style.display='none';return}
+  sec.style.display='block';
+  ul.innerHTML='';
+  uids.forEach(uid=>{
+    const u=users[uid];
+    const el=document.createElement('div');
+    el.className='user-chip';
+    const initials=(u.name||uid).slice(0,2).toUpperCase();
+    const habits_count = JSON.parse(localStorage.getItem(userDataKey(uid,'habits'))||'null')?.length||0;
+    el.innerHTML=`
+      <div class="user-avatar">${initials}</div>
+      <div style="flex:1"><div class="user-chip-name">${u.name}</div><div class="user-chip-sub">@${uid} · ${habits_count} habits</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--text3);font-size:15px"></i>`;
+    el.onclick=()=>{
+      document.getElementById('login-id').value=uid;
+      document.getElementById('login-pw').focus();
+    };
+    ul.appendChild(el);
+  });
+}
+
+function doLogin() {
+  const uid=document.getElementById('login-id').value.trim().toLowerCase();
+  const pw=document.getElementById('login-pw').value;
+  if(!uid||!pw){showErr('Please enter your User ID and password.');return}
+  const users=getUsers();
+  if(!users[uid]){showErr('No account found with that User ID.');return}
+  if(users[uid].pw!==btoa(pw)){showErr('Incorrect password. Try again.');return}
+  currentUser={uid, name:users[uid].name};
+  localStorage.setItem('hf_session', JSON.stringify(currentUser));
+  startApp();
+}
+
+function doSignup() {
+  const name=document.getElementById('signup-name').value.trim();
+  const uid=document.getElementById('signup-id').value.trim().toLowerCase();
+  const pw=document.getElementById('signup-pw').value;
+  const pw2=document.getElementById('signup-pw2').value;
+  if(!name||!uid||!pw){showErr('All fields are required.');return}
+  if(!/^[a-z0-9_]+$/.test(uid)){showErr('User ID can only contain letters, numbers, and underscores.');return}
+  if(pw.length<6){showErr('Password must be at least 6 characters.');return}
+  if(pw!==pw2){showErr('Passwords do not match.');return}
+  const users=getUsers();
+  if(users[uid]){showErr('That User ID is already taken. Choose another.');return}
+  users[uid]={name, pw:btoa(pw)};
+  saveUsers(users);
+  currentUser={uid, name};
+  localStorage.setItem('hf_session', JSON.stringify(currentUser));
+  startApp();
+}
+
+function doLogout() {
+  currentUser=null;
+  localStorage.removeItem('hf_session');
+  habits=[];logs={};calOffset=0;
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-wrap').style.display='flex';
+  document.getElementById('login-id').value='';
+  document.getElementById('login-pw').value='';
+  hideErr();
+  renderSavedUsers();
+}
+
+function startApp() {
+  loadUserData(currentUser.uid);
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('app').style.display='block';
+  // Sidebar user info
+  const initials=currentUser.name.slice(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent=initials;
+  document.getElementById('sidebar-uname').textContent=currentUser.name;
+  document.getElementById('sidebar-uid').textContent='@'+currentUser.uid;
+  // reset to today tab
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-today').classList.add('active');
+  document.querySelector('.nav-item').classList.add('active');
+  calOffset=0;
+  renderSidebar();
+  renderToday();
+}
+
+// ── App data ──
+let habits=[], logs={}, calOffset=0;
+
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function getGreeting(){const h=new Date().getHours();if(h<12)return'Good morning 👋';if(h<17)return'Good afternoon 👋';return'Good evening 👋'}
+
+function getStreak(){let streak=0,d=new Date();for(let i=0;i<365;i++){const dk=dateKey(d);const done=habits.filter(h=>logs[dk]&&logs[dk][h.id]).length;if(done===0&&dk!==todayKey())break;if(done>0)streak++;d.setDate(d.getDate()-1)}return streak}
+function getPct(days){let total=0,done=0;const d=new Date();for(let i=0;i<days;i++){const dk=dateKey(d);habits.forEach(h=>{total++;if(logs[dk]?.[h.id])done++;});d.setDate(d.getDate()-1)}return total?Math.round(done/total*100):0}
+function getMonthPct(){const now=new Date();const y=now.getFullYear(),m=now.getMonth();let total=0,done=0;for(let day=1;day<=now.getDate();day++){const dk=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;habits.forEach(h=>{total++;if(logs[dk]?.[h.id])done++;})}return total?Math.round(done/total*100):0}
+function getHabitStreak(hid){let streak=0;const d=new Date();for(let i=0;i<365;i++){const dk=dateKey(d);if(logs[dk]?.[hid])streak++;else if(dk!==todayKey())break;d.setDate(d.getDate()-1)}return streak}
+
+function renderSidebar(){
+  const now=new Date();
+  document.getElementById('sidebar-date').textContent=now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sidebar-day').textContent=now.toLocaleDateString('en-IN',{weekday:'long'});
+}
+
+function renderToday(){
+  const dk=todayKey();const dl=logs[dk]||{};
+  const done=habits.filter(h=>dl[h.id]).length;const total=habits.length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('topbar-title').textContent=getGreeting();
+  document.getElementById('topbar-sub').textContent=done===total&&total>0?'All habits done today! 🎉':`${done} of ${total} habits completed`;
+  document.getElementById('pct-lbl').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('stat-grid').innerHTML=`
+    <div class="stat-card"><div class="lbl"><i class="ti ti-checks"></i> Today</div><div class="val">${done}/${total}</div><div class="sub">habits done</div></div>
+    <div class="stat-card"><div class="lbl"><i class="ti ti-flame"></i> Streak</div><div class="val">${getStreak()}</div><div class="sub">days in a row</div></div>
+    <div class="stat-card"><div class="lbl"><i class="ti ti-calendar-week"></i> This week</div><div class="val">${getPct(7)}%</div><div class="sub">completion rate</div></div>
+    <div class="stat-card"><div class="lbl"><i class="ti ti-calendar-month"></i> This month</div><div class="val">${getMonthPct()}%</div><div class="sub">completion rate</div></div>`;
+  const list=document.getElementById('habit-list');
+  if(habits.length===0){list.innerHTML='<div class="empty"><i class="ti ti-plus-circle"></i>No habits yet — go to Manage Habits to add some</div>';return}
+  list.innerHTML='';
+  habits.forEach(h=>{
+    const checked=!!dl[h.id];const hs=getHabitStreak(h.id);
+    const el=document.createElement('div');el.className='habit-item'+(checked?' done':'');
+    el.innerHTML=`<span class="hemoji">${h.emoji}</span><span class="hname">${h.name}</span>${hs>1?`<span class="hstreak">${hs}🔥</span>`:''}<span class="check${checked?' on':''}">${checked?'<i class="ti ti-check"></i>':''}</span>`;
+    el.onclick=()=>toggle(h.id);list.appendChild(el);
+  });
+}
+
+function toggle(id){
+  const dk=todayKey();if(!logs[dk])logs[dk]={};
+  logs[dk][id]=!logs[dk][id];
+  saveData();renderToday();
+}
+
+function calNav(dir){calOffset+=dir;renderProgress()}
+
+function renderProgress(){
+  const base=new Date();base.setMonth(base.getMonth()+calOffset);
+  const y=base.getFullYear(),m=base.getMonth();
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const firstDay=new Date(y,m,1).getDay();const now=new Date();
+  document.getElementById('cal-title').textContent=base.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(dl=>{const e=document.createElement('div');e.className='cal-dl';e.textContent=dl;grid.appendChild(e)});
+  for(let i=0;i<firstDay;i++)grid.appendChild(document.createElement('div'));
+  for(let day=1;day<=daysInMonth;day++){
+    const dk=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const dlog=logs[dk]||{};const done=habits.filter(h=>dlog[h.id]).length;
+    const pct=habits.length?done/habits.length:0;
+    const isToday=day===now.getDate()&&m===now.getMonth()&&y===now.getFullYear();
+    const lvl=pct>=1?'l4':pct>=.6?'l3':pct>=.3?'l2':pct>0?'l1':'';
+    const e=document.createElement('div');e.className='cal-day'+(lvl?' '+lvl:'')+(isToday?' today':'');
+    e.textContent=day;e.title=`${done}/${habits.length} habits`;grid.appendChild(e);
+  }
+  const hbl=document.getElementById('hb-list');hbl.innerHTML='';
+  const displayDays=calOffset===0?now.getDate():daysInMonth;
+  habits.forEach(h=>{
+    let total=0,done=0;
+    for(let day=1;day<=displayDays;day++){const dk=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;total++;if(logs[dk]?.[h.id])done++;}
+    const pct=total?Math.round(done/total*100):0;
+    const e=document.createElement('div');e.className='hb-row';
+    e.innerHTML=`<div class="hb-hdr"><span>${h.emoji} ${h.name}</span><span class="hb-pct">${pct}%</span></div><div class="hb-track"><div class="hb-fill" style="width:${pct}%"></div></div>`;
+    hbl.appendChild(e);
+  });
+  const bc=document.getElementById('bc-wrap');bc.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);const dk=dateKey(d);
+    const done=habits.filter(h=>logs[dk]?.[h.id]).length;
+    const pct=habits.length?Math.round(done/habits.length*100):0;
+    const lbl=d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,3);
+    const col=document.createElement('div');col.className='bc-col';
+    col.innerHTML=`<div class="bc-bg"><div class="bc-fill" style="height:${pct}%" title="${lbl}: ${pct}%"></div></div><span class="bc-lbl">${lbl}</span>`;
+    bc.appendChild(col);
+  }
+}
+
+function renderManage(){
+  const list=document.getElementById('manage-list');list.innerHTML='';
+  if(habits.length===0){list.innerHTML='<div class="empty"><i class="ti ti-plus-circle"></i>Add your first habit above</div>';return}
+  habits.forEach(h=>{
+    const hs=getHabitStreak(h.id);
+    const e=document.createElement('div');e.className='manage-item';
+    e.innerHTML=`<span class="hemoji">${h.emoji}</span><span class="hname">${h.name}${hs>1?`<span class="streak-badge"><i class="ti ti-flame"></i>${hs}d</span>`:''}</span><button class="del-btn" onclick="removeHabit(${h.id})"><i class="ti ti-trash"></i></button>`;
+    list.appendChild(e);
+  });
+}
+
+function addHabit(){
+  const n=document.getElementById('new-name').value.trim();
+  const emoji=document.getElementById('new-emoji').value;
+  if(!n)return;
+  habits.push({id:Date.now(),name:n,emoji});
+  saveData();document.getElementById('new-name').value='';renderManage();renderToday();
+}
+
+function removeHabit(id){
+  if(!confirm('Remove this habit? Your past log data is kept.'))return;
+  habits=habits.filter(h=>h.id!==id);
+  saveData();renderManage();renderToday();
+}
+
+function showTab(id,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');el.classList.add('active');
+  if(id==='progress')renderProgress();if(id==='habits')renderManage();
+  const titles={today:'Today',progress:'Progress',habits:'Manage Habits'};
+  document.getElementById('topbar-title').textContent=id==='today'?getGreeting():titles[id];
+  document.getElementById('topbar-sub').textContent=id==='today'?`${habits.filter(h=>(logs[todayKey()]||{})[h.id]).length} of ${habits.length} habits completed`:'';
+}
+
+// ── Init: check existing session ──
+(function init(){
+  renderSavedUsers();
+  const sess=localStorage.getItem('hf_session');
+  if(sess){
+    try{
+      const s=JSON.parse(sess);
+      const users=getUsers();
+      if(users[s.uid]){currentUser=s;startApp();return}
+    }catch(e){}
+    localStorage.removeItem('hf_session');
+  }
+  // Enter key support on login
+  ['login-id','login-pw'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()}));
+  ['signup-name','signup-id','signup-pw','signup-pw2'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doSignup()}));
+})();
+</script>
+</body>
+</html>
